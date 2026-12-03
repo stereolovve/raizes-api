@@ -1,0 +1,159 @@
+@startuml classes
+!include _estilo.iuml
+skinparam dpi 130
+skinparam class {
+  BackgroundColor #FFFDF7
+  BorderColor #8B5A2B
+}
+hide empty members
+package "domain" #FFF8EE {
+  enum CanalPedido {
+  APP
+  TOTEM
+  BALCAO
+  PICKUP
+  WEB
+}
+  enum StatusPedido {
+  AGUARDANDO_PAGAMENTO
+  PAGO
+  EM_PREPARO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+  enum Perfil {
+  CLIENTE
+  ATENDENTE
+  COZINHA
+  GERENTE
+  ADMIN
+}
+  class Regras <<serviço de domínio>> {
+    +validar_transicao(atual, novo, perfil)
+    +validar_canal(canal, perfil)
+    +calcular_desconto_promocao(subtotal, tipo, valor)
+    +validar_resgate(pontos, saldo, base)
+    +calcular_pontos_ganhos(total)
+  }
+  class ErroDominio {
+    +codigo : str
+    +mensagem : str
+    +details : list
+    +status_http : int
+  }
+  note bottom of ErroDominio
+    Subclasses (status HTTP):
+    ValidacaoErro 422, NaoEncontrado 404,
+    PermissaoNegada 403, RegraNegocio 409
+    (EstoqueInsuficiente, TransicaoInvalida),
+    PagamentoRecusado 402, GatewayIndisponivel 503
+  end note
+}
+package "infrastructure (entidades ORM)" as ent #F7F3FF {
+  class Unidade {
+  nome
+  tipo
+  cidade
+  uf
+  ativa
+}
+  class Usuario {
+  nome
+  email
+  telefone
+  perfil
+  +check_password()
+}
+  class Produto {
+  nome
+  categoria
+  preco_base
+}
+  class ItemCardapio {
+  preco
+  disponivel
+}
+  class Estoque {
+  quantidade
+  estoque_minimo
+}
+  class Pedido {
+  canal_pedido : CanalPedido
+  status : StatusPedido
+  subtotal
+  total
+}
+  class ItemPedido {
+  quantidade
+  preco_unitario
+  subtotal
+}
+  class Pagamento {
+  chave_idempotencia
+  status
+  valor
+  transacao_externa_id
+}
+  class ContaFidelidade {
+  saldo_pontos
+  ativa
+}
+  class Consentimento {
+  finalidade
+  concedido
+  versao_termo
+}
+  class LogAuditoria {
+  acao
+  entidade
+  detalhes
+  request_id
+}
+}
+package "application" #EEF8F0 {
+  class PedidoService <<pedidos.py>> {
+    +criar_pedido(usuario, dados) : Pedido
+    +alterar_status(usuario, id, status, motivo)
+    +marcar_pago(pedido, usuario)
+    +expirar_pedidos_nao_pagos()
+  }
+  class PagamentoService <<pagamentos.py>> {
+    +solicitar(usuario, pedidoId, chave, forma, simular)
+  }
+  class FidelidadeService <<fidelidade.py>> {
+    +aderir() ; +revogar()
+    +acumular_por_pedido() ; +debitar_resgate()
+  }
+  class AuditoriaService <<auditoria.py>> {
+  +registrar(acao, usuario, entidade, id, ...)
+}
+}
+package "infrastructure.gateways" #EEF3FA {
+  class PagamentoMockGateway {
+  +cobrar(referencia, valor, forma, simular) : RespostaGateway
+}
+}
+Unidade "1" -- "*" ItemCardapio
+Produto "1" -- "*" ItemCardapio
+Unidade "1" -- "*" Estoque
+Produto "1" -- "*" Estoque
+Unidade "1" -- "*" Pedido
+Usuario "0..1" -- "*" Pedido : cliente
+Pedido "1" *-- "1..*" ItemPedido
+Pedido "1" -- "*" Pagamento
+Usuario "1" -- "0..1" ContaFidelidade
+Usuario "1" -- "*" Consentimento
+PedidoService ..> Regras
+PedidoService ..> Pedido
+PedidoService ..> Estoque
+PedidoService ..> FidelidadeService
+PedidoService ..> AuditoriaService
+PagamentoService ..> PagamentoMockGateway
+PagamentoService ..> PedidoService : marcar_pago
+PagamentoService ..> Pagamento
+CanalPedido -[hidden]down- Perfil
+StatusPedido -[hidden]down- Perfil
+Regras -[hidden]down- ErroDominio
+ContaFidelidade -[hidden]down- PagamentoMockGateway
+@enduml

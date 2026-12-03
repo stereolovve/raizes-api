@@ -1,0 +1,60 @@
+@startuml sequencia_pedido_pagamento
+!include _estilo.iuml
+skinparam sequence {
+  ParticipantBackgroundColor #FFF6E5
+  ParticipantBorderColor #8B5A2B
+ LifeLineBorderColor #999999
+}
+autonumber
+actor "Cliente\n(Totem)" as C
+participant "API\n(controllers)" as API
+participant "PedidoService" as PS
+participant "PagamentoService" as PG
+database "Banco\n(SQLite)" as DB
+participant "Gateway\nmock" as GW
+actor "Cozinha" as K
+
+C -> API : POST /pedidos {canalPedido: TOTEM, itens, formaPagamento}\nAuthorization: Bearer JWT
+API -> API : valida contrato (422 se inválido)\nperfil CLIENTE
+API -> PS : criar_pedido(usuario, dados)
+PS -> PS : validar_canal(TOTEM, CLIENTE)
+PS -> DB : unidade, produtos, cardápio da unidade
+alt produto/unidade inexistente
+  PS --> API : 404 PRODUTO_NAO_ENCONTRADO / UNIDADE_NAO_ENCONTRADA
+end
+PS -> DB : SELECT ... FOR UPDATE estoque (unidade, produtos)
+alt quantidade > saldo
+  PS --> API : 409 ESTOQUE_INSUFICIENTE
+end
+PS -> DB : INSERT pedido (AGUARDANDO_PAGAMENTO) + itens\nUPDATE estoque (reserva) + movimento VENDA\nINSERT histórico + log_auditoria PEDIDO_CRIADO
+PS --> API : pedido
+API --> C : 201 {id, status, canalPedido, total}
+
+C -> API : POST /pagamentos {pedidoId}\nIdempotency-Key: uuid
+API -> PG : solicitar(...)
+PG -> DB : chave já usada?
+alt chave já processada
+  PG --> API : resultado anterior (200, idempotente=true)
+end
+PG -> DB : INSERT pagamento PENDENTE (fase 1)
+PG -> GW : cobrar(referência, valor, forma) (fase 2, até 2 tentativas)
+alt APROVADO
+  GW --> PG : AUTHORIZED + transactionId
+  PG -> DB : pagamento APROVADO; pedido PAGO;\nhistórico; pontos de fidelidade; auditoria (fase 3)
+  API --> C : 201 {pagamento: APROVADO, pedido: PAGO}
+else RECUSADO
+  GW --> PG : DECLINED + motivo
+  PG -> DB : pagamento RECUSADO; auditoria\n(pedido segue AGUARDANDO_PAGAMENTO)
+  API --> C : 402 PAGAMENTO_RECUSADO
+else timeout
+  GW --x PG : sem resposta
+  PG -> DB : pagamento ERRO_GATEWAY; auditoria
+  API --> C : 503 (repetir com a mesma chave)
+end
+
+K -> API : PATCH /pedidos/{id}/status {EM_PREPARO}
+API -> PS : alterar_status → validar_transicao(PAGO→EM_PREPARO, COZINHA)
+PS -> DB : UPDATE status + histórico + auditoria
+API --> K : 200 {status: EM_PREPARO}
+note over K, API : EM_PREPARO → PRONTO (cozinha) → ENTREGUE (atendente)
+@enduml

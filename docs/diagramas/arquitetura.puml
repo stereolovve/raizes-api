@@ -1,0 +1,60 @@
+@startuml arquitetura
+!include _estilo.iuml
+skinparam rectangle {
+  BorderColor #8B5A2B }
+  skinparam componentStyle rectangle
+rectangle "Canais (clientes da API)" as canais #FFFFFF {
+  [App] 
+  [Totem]
+  [Web]
+  [Balcão / PDV]
+}
+rectangle "API — raizes/api" #FFF6E5 {
+  [urls.py\n/api/v1/...] as urls
+  [views.py\ncontrollers + OpenAPI] as views
+  [serializers.py\ncontratos JSON] as ser
+  [permissoes.py\nJWT + RBAC] as perm
+  [erros.py\nerro padrão] as err
+  [middleware.py\nX-Request-Id] as mid
+}
+rectangle "Application — raizes/application" #EEF8F0 {
+  [pedidos.py] as ped
+  [pagamentos.py] as pag
+  [catalogo.py\nunidades, cardápio,\nestoque, promoções] as cat
+  [fidelidade.py] as fid
+  [usuarios.py\nauth + LGPD] as usu
+  [auditoria.py] as aud
+  [escopo.py\nunidade x rede x cliente] as esc
+}
+rectangle "Domain — raizes/domain" #FFF8EE {
+  [enums.py] as en
+  [regras.py\nmáquina de estados, canal,\npromoção, pontos] as reg
+  [excecoes.py] as exc
+}
+rectangle "Infrastructure — raizes/infrastructure" #EEF3FA {
+  [models.py\nORM] as orm
+  [migrations/] as mig
+  [gateways/pagamento_mock.py] as gw
+  [management/commands\nseed, expirar_pedidos] as cmd
+}
+database "SQLite\n(PostgreSQL em produção)" as db
+canais --> urls : HTTPS + JSON\nBearer JWT
+urls --> views
+views --> ser
+views --> perm
+views --> ped
+views --> pag
+views --> cat
+views --> fid
+views --> usu
+ped --> reg
+pag --> gw
+ped --> orm
+pag --> orm
+cat --> orm
+aud --> orm
+reg --> en
+reg --> exc
+orm --> db
+mig --> db
+@enduml

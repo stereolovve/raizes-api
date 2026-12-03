@@ -1,0 +1,163 @@
+@startuml der
+!include _estilo.iuml
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFDF7
+  BorderColor #8B5A2B
+ HeaderBackgroundColor #F3D9B1
+}
+entity "unidade" as unidade {
+  * id : bigint <<PK>>
+  --
+  * nome : varchar(120) <<UQ>>
+  * tipo : MATRIZ|FRANQUIA
+  * cidade, uf, endereco
+  * ativa : bool
+}
+entity "usuario" as usuario {
+  * id : bigint <<PK>>
+  --
+  * nome : varchar(120)
+  * email : varchar <<UQ>>
+  telefone : varchar(20)
+  * password : hash PBKDF2
+  * perfil : CLIENTE|ATENDENTE|COZINHA|GERENTE|ADMIN
+  unidade_id : FK <<obrigatória p/ equipe>>
+  aceite_termos_em, versao_termos
+  anonimizado_em
+}
+entity "produto" as produto {
+  * id : bigint <<PK>>
+  --
+  * nome : varchar <<UQ>>
+  * categoria
+  * preco_base : decimal(10,2) > 0
+  * ativo : bool
+}
+entity "item_cardapio" as cardapio {
+  * id <<PK>>
+  --
+  * unidade_id : FK
+  * produto_id : FK
+  * preco : decimal > 0
+  * disponivel : bool
+  UQ (unidade_id, produto_id)
+}
+entity "estoque" as estoque {
+  * id <<PK>>
+  --
+  * unidade_id : FK
+  * produto_id : FK
+  * quantidade : int >= 0
+  * estoque_minimo : int
+  UQ (unidade_id, produto_id)
+}
+entity "movimento_estoque" as movest {
+  * id <<PK>>
+  --
+  * estoque_id : FK
+  * tipo : ENTRADA|SAIDA|VENDA|ESTORNO
+  * quantidade, saldo_apos
+  pedido_id : FK, usuario_id : FK
+}
+entity "promocao" as promocao {
+  * id <<PK>>
+  --
+  * codigo <<UQ>>
+  * tipo : PERCENTUAL|VALOR_FIXO
+  * valor, valor_minimo_pedido
+  unidade_id : FK (nulo = rede)
+  * inicio < fim, ativa
+}
+entity "pedido" as pedido {
+  * id <<PK>>
+  --
+  * unidade_id : FK
+  cliente_id : FK (nulo no balcão)
+  criado_por_id : FK
+  * canal_pedido : APP|TOTEM|BALCAO|PICKUP|WEB
+  * status : AGUARDANDO_PAGAMENTO|PAGO|...
+  * forma_pagamento
+  promocao_id : FK
+  * subtotal, desconto_promocao,
+    pontos_resgatados, desconto_fidelidade,
+    total >= 0
+  IDX (unidade_id, canal_pedido)
+}
+entity "item_pedido" as item {
+  * id <<PK>>
+  --
+  * pedido_id : FK
+  * produto_id : FK
+  * nome_produto, quantidade > 0
+  * preco_unitario, subtotal
+}
+entity "historico_status_pedido" as hist {
+  * id <<PK>>
+  --
+  * pedido_id : FK
+  status_anterior, * status_novo
+  usuario_id : FK, motivo
+}
+entity "pagamento" as pagamento {
+  * id <<PK>>
+  --
+  * pedido_id : FK
+  * chave_idempotencia <<UQ>>
+  * status : PENDENTE|APROVADO|RECUSADO|
+    ERRO_GATEWAY|ESTORNADO
+  * valor, forma_pagamento
+  transacao_externa_id, motivo
+  resposta_gateway : json
+  UQ parcial (pedido_id) WHERE APROVADO
+}
+entity "conta_fidelidade" as conta {
+  * id <<PK>>
+  --
+  * cliente_id : FK <<UQ>>
+  * saldo_pontos : int >= 0
+  * ativa : bool
+}
+entity "movimento_fidelidade" as movfid {
+  * id <<PK>>
+  --
+  * conta_id : FK
+  * tipo, pontos, saldo_apos
+  pedido_id : FK
+}
+entity "consentimento" as consent {
+  * id <<PK>>
+  --
+  * usuario_id : FK
+  * finalidade : FIDELIDADE|MARKETING
+  * concedido : bool
+  * versao_termo, canal, ip
+}
+entity "log_auditoria" as audit {
+  * id <<PK>>
+  --
+  usuario_id : FK, perfil, unidade_id : FK
+  * acao, entidade, entidade_id
+  detalhes : json, ip, request_id
+  * criado_em
+}
+unidade ||--o{ usuario : "lota"
+unidade ||--o{ cardapio : "oferece"
+produto ||--o{ cardapio
+unidade ||--o{ estoque : "possui"
+produto ||--o{ estoque
+estoque ||--o{ movest
+unidade |o--o{ promocao
+unidade ||--o{ pedido : "recebe"
+usuario |o--o{ pedido : "faz"
+promocao |o--o{ pedido
+pedido ||--|{ item : "contém"
+produto ||--o{ item
+pedido ||--|{ hist
+pedido ||--o{ pagamento : "tentativas"
+usuario ||--o| conta
+conta ||--o{ movfid
+usuario ||--o{ consent
+pedido |o--o{ movest
+@enduml

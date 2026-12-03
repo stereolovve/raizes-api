@@ -1,0 +1,59 @@
+@startuml casos_de_uso
+!include _estilo.iuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFF6E5
+  BorderColor #B5651D
+}
+skinparam actor {
+  BorderColor #333333 }
+  actor "Cliente\n(App/Web/Totem/Pickup)" as Cli
+actor "Atendente\n(Balcão)" as Ate
+actor "Cozinha" as Coz
+actor "Gerente da unidade" as Ger
+actor "Administrador\n(matriz)" as Adm
+actor "Gateway de\npagamento (mock)" as Gw <<sistema>>
+
+rectangle "API Raízes do Nordeste" {
+  usecase "UC01 Cadastrar-se e autenticar" as UC01
+  usecase "UC02 Consultar cardápio\nda unidade" as UC02
+  usecase "UC03 Realizar pedido" as UC03
+  usecase "UC04 Solicitar pagamento" as UC04
+  usecase "UC05 Atualizar status\ndo pedido" as UC05
+  usecase "UC06 Cancelar pedido" as UC06
+  usecase "UC07 Aderir à fidelidade\n(consentimento)" as UC07
+  usecase "UC08 Resgatar pontos" as UC08
+  usecase "UC09 Aplicar promoção" as UC09
+  usecase "UC10 Movimentar estoque" as UC10
+  usecase "UC11 Gerir cardápio e\npromoções da unidade" as UC11
+  usecase "UC12 Consultar pedidos\npor canal / relatório" as UC12
+  usecase "UC13 Consultar auditoria" as UC13
+  usecase "UC14 Exercer direitos LGPD\n(exportar / excluir)" as UC14
+  usecase "UC15 Gerir unidades,\nprodutos e equipe" as UC15
+  usecase "Validar e reservar\nestoque" as RES
+}
+Cli --> UC01
+Cli --> UC02
+Cli --> UC03
+Cli --> UC04
+Cli --> UC06
+Cli --> UC07
+Cli --> UC14
+Ate --> UC03
+Ate --> UC04
+Ate --> UC05
+Ate --> UC06
+Coz --> UC05
+Ger --> UC05
+Ger --> UC10
+Ger --> UC11
+Ger --> UC12
+Ger --> UC13
+Adm --> UC15
+Adm --> UC12
+Adm --> UC13
+UC03 ..> RES : <<include>>
+UC08 ..> UC03 : <<extend>>
+UC09 ..> UC03 : <<extend>>
+UC04 --> Gw
+@enduml

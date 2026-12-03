@@ -1,0 +1,19 @@
+@startuml estados_pedido
+!include _estilo.iuml
+skinparam state {
+  BackgroundColor #FFF6E5
+  BorderColor #8B5A2B
+}
+[*] --> AGUARDANDO_PAGAMENTO : POST /pedidos\n(estoque reservado)
+AGUARDANDO_PAGAMENTO --> PAGO : pagamento APROVADO\n(automático)
+AGUARDANDO_PAGAMENTO --> AGUARDANDO_PAGAMENTO : pagamento RECUSADO /\nERRO_GATEWAY
+AGUARDANDO_PAGAMENTO --> CANCELADO : cliente, atendente, gerente\nou expiração (30 min)
+PAGO --> EM_PREPARO : COZINHA / GERENTE
+PAGO --> CANCELADO : ATENDENTE / GERENTE\n(estorno)
+EM_PREPARO --> PRONTO : COZINHA / GERENTE
+EM_PREPARO --> CANCELADO : GERENTE (estorno)
+PRONTO --> ENTREGUE : ATENDENTE / GERENTE
+ENTREGUE --> [*]
+CANCELADO --> [*]
+note right of CANCELADO : devolve estoque,\nestorna pagamento e pontos
+@enduml
