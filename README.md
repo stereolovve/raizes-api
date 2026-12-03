@@ -106,7 +106,7 @@ Dados preparados para os testes:
 ### 4.2 Coleção Postman (recomendado)
 1. Importe `postman/raizes-api.postman_collection.json` e o ambiente `postman/local.postman_environment.json`.
 2. Com a API rodando e o seed aplicado, execute **a coleção inteira, na ordem**, pelo *Collection Runner*. Os logins da pasta *01 - Auth* guardam os tokens sozinhos, e cada pedido criado guarda seu ID para as etapas seguintes.
-3. Resultado esperado: **50 requisições, 116 asserções, 0 falhas**. A coleção pode ser executada várias vezes seguidas sem refazer o seed.
+3. Resultado esperado: **51 requisições, 119 asserções, 0 falhas**. A coleção pode ser executada várias vezes seguidas sem refazer o seed.
 
 Pela linha de comando:
 ```bash
@@ -114,13 +114,13 @@ npm install -g newman
 newman run postman/raizes-api.postman_collection.json -e postman/local.postman_environment.json
 ```
 
-Ordem das pastas: 01 Auth → 02 Cardápio e Estoque → 03 Pedidos → 04 Pagamento → 05 Status → 06 Fidelidade e LGPD → 07 Gestão e Auditoria. Os nomes das requisições começam com o ID do plano de testes (T01 a T32).
+Ordem das pastas: 01 Auth → 02 Cardápio e Estoque → 03 Pedidos → 04 Pagamento → 05 Status → 06 Fidelidade e LGPD → 07 Gestão e Auditoria. Os nomes das requisições começam com o ID do plano de testes (T01 a T33).
 
 ### 4.3 Testes automatizados
 ```bash
 python manage.py test tests
 ```
-São 48 testes, com os mesmos IDs do plano de testes: 9 unitários de regras de domínio e 39 de integração da API.
+São 49 testes, com os mesmos IDs do plano de testes: 9 unitários de regras de domínio e 40 de integração da API.
 
 ## 5. Estrutura (camadas)
 
