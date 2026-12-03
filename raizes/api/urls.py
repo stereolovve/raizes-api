@@ -1,0 +1,36 @@
+from django.urls import path
+
+from . import views as v
+
+urlpatterns = [
+    path("auth/registro", v.RegistroView.as_view()),
+    path("auth/login", v.LoginView.as_view()),
+    path("auth/refresh", v.RefreshView.as_view()),
+    path("auth/logout", v.LogoutView.as_view()),
+    path("usuarios/me", v.MeView.as_view()),
+    path("usuarios", v.UsuariosView.as_view()),
+    path("unidades", v.UnidadesView.as_view()),
+    path("unidades/<int:id>", v.UnidadeDetalheView.as_view()),
+    path("unidades/<int:id>/cardapio", v.CardapioView.as_view()),
+    path("unidades/<int:id>/cardapio/<int:produto_id>", v.CardapioItemView.as_view()),
+    path("produtos", v.ProdutosView.as_view()),
+    path("produtos/<int:id>", v.ProdutoDetalheView.as_view()),
+    path("estoque", v.EstoqueView.as_view()),
+    path("estoque/movimentos", v.MovimentosEstoqueView.as_view()),
+    path("pedidos", v.PedidosView.as_view()),
+    path("pedidos/<int:id>", v.PedidoDetalheView.as_view()),
+    path("pedidos/<int:id>/status", v.PedidoStatusView.as_view()),
+    path("pedidos/<int:id>/cancelamento", v.PedidoCancelamentoView.as_view()),
+    path("pagamentos", v.PagamentosView.as_view()),
+    path("pagamentos/<int:id>", v.PagamentoDetalheView.as_view()),
+    path("fidelidade/adesao", v.FidelidadeAdesaoView.as_view()),
+    path("fidelidade/saldo", v.FidelidadeSaldoView.as_view()),
+    path("fidelidade/extrato", v.FidelidadeExtratoView.as_view()),
+    path("promocoes", v.PromocoesView.as_view()),
+    path("lgpd/meus-dados", v.MeusDadosView.as_view()),
+    path("lgpd/consentimentos", v.ConsentimentosView.as_view()),
+    path("lgpd/minha-conta", v.MinhaContaView.as_view()),
+    path("auditoria", v.AuditoriaView.as_view()),
+    path("relatorios/pedidos-por-canal", v.RelatorioCanalView.as_view()),
+    path("health", v.HealthView.as_view()),
+]
