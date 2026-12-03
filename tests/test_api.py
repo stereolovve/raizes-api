@@ -107,6 +107,10 @@ class ValidacaoTests(Base):
         r = self.como("cliente").post(f"{API}/pedidos", corpo, format="json")
         self.assertEqual(self.assertErroPadrao(r, 422, "VALIDACAO")["details"][0]["field"], "canalPedido")
 
+    def test_T33_json_malformado(self):
+        r = self.como("cliente").post(f"{API}/pedidos", data='{"unidadeId": 1,', content_type="application/json")
+        self.assertErroPadrao(r, 400, "JSON_INVALIDO")
+
     def test_canal_invalido(self):
         r = self.como("cliente").post(f"{API}/pedidos", self.pedido_valido(canal="FAX"), format="json")
         self.assertErroPadrao(r, 422, "VALIDACAO")

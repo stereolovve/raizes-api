@@ -24,8 +24,8 @@ def erro(codigo, nome):
 pm.test("error = {nome}", function () {{ pm.expect(pm.response.json().error).to.eql("{nome}"); }});"""
 
 
-def req(nome, metodo, rota, token=None, corpo=None, testes="", pre="", headers=None, descricao=""):
-    h = [{"key": "Content-Type", "value": "application/json"}] if corpo is not None else []
+def req(nome, metodo, rota, token=None, corpo=None, testes="", pre="", headers=None, descricao="", bruto=None):
+    h = [{"key": "Content-Type", "value": "application/json"}] if corpo is not None or bruto else []
     if token:
         h.append({"key": "Authorization", "value": "Bearer {{" + token + "}}"})
     for k, v in (headers or {}).items():
@@ -41,6 +41,8 @@ def req(nome, metodo, rota, token=None, corpo=None, testes="", pre="", headers=N
                     "description": descricao},
         "event": [],
     }
+    if bruto:
+        item["request"]["body"] = {"mode": "raw", "raw": bruto, "options": {"raw": {"language": "json"}}}
     if corpo is not None:
         item["request"]["body"] = {"mode": "raw", "raw": json.dumps(corpo, indent=2, ensure_ascii=False),
                                    "options": {"raw": {"language": "json"}}}
@@ -125,6 +127,8 @@ pm.test("Aponta canalPedido", function () { pm.expect(pm.response.json().details
 pm.test("Aponta itens[0].quantidade", function () {
     pm.expect(pm.response.json().details[0].field).to.eql("itens[0].quantidade");
 });"""),
+        req("T33 - Pedido com JSON malformado", "POST", "/pedidos", token="tokenCliente",
+            bruto='{"unidadeId": 1, "canalPedido": "TOTEM",', testes=erro(400, "JSON_INVALIDO")),
         req("T11 - Pedido com produto inexistente", "POST", "/pedidos", token="tokenCliente",
             corpo={**PEDIDO, "itens": [{"produtoId": 999, "quantidade": 1}]}, testes=erro(404, "PRODUTO_NAO_ENCONTRADO")),
         req("T12 - Pedido em unidade inexistente", "POST", "/pedidos", token="tokenCliente",
@@ -255,7 +259,7 @@ colecao = {
     "info": {"_postman_id": str(uuid.UUID(int=20261126)), "name": "API Raízes do Nordeste",
              "description": "Plano de testes do Projeto Multidisciplinar (Back-end). Execute a coleção inteira, "
                             "na ordem, com o seed aplicado (python manage.py seed --reset). "
-                            "Os IDs T01..T32 correspondem ao plano de testes do documento.",
+                            "Os IDs T01..T33 correspondem ao plano de testes do documento.",
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
     "item": [{"name": n, "item": itens} for n, itens in pastas],
     "variable": [{"key": k, "value": ""} for k in ("tokenCliente", "tokenCliente2", "tokenAtendente", "tokenCozinha",
