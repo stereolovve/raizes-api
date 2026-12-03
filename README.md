@@ -6,7 +6,7 @@ Projeto Multidisciplinar, Trilha Back-End.
 
 | Item | Onde |
 |---|---|
-| Repositório | `https://github.com/SEU-USUARIO/raizes-api` |
+| Repositório | <https://github.com/stereolovve/raizes-api> |
 | Swagger local | <http://localhost:8000/api/docs> (o schema OpenAPI fica em `/api/schema`) |
 | Swagger publicado (opcional) | `https://SEU-SERVICO.onrender.com/api/docs` |
 | Coleção Postman | [`postman/raizes-api.postman_collection.json`](postman/raizes-api.postman_collection.json) |
@@ -29,7 +29,7 @@ Projeto Multidisciplinar, Trilha Back-End.
 
 ```bash
 # 1) clonar
-git clone https://github.com/SEU-USUARIO/raizes-api.git
+git clone https://github.com/stereolovve/raizes-api.git
 cd raizes-api
 
 # 2) ambiente virtual
