@@ -1,0 +1,296 @@
+newman
+
+API Raízes do Nordeste
+
+❏ 01 - Auth
+↳ T01 - Login válido (cliente)
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.04kB, 323ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login cliente sem fidelidade
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.04kB, 275ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login atendente
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.03kB, 318ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login cozinha
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.02kB, 317ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login gerente Recife
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.02kB, 321ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login gerente Fortaleza
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.03kB, 350ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ [setup] Login admin
+  POST http://localhost:8000/api/v1/auth/login [200 OK, 1.03kB, 341ms]
+  ✓  Status 200
+  ✓  Retorna accessToken
+
+↳ T02 - Login com senha errada
+  POST http://localhost:8000/api/v1/auth/login [401 Unauthorized, 537B, 327ms]
+  ✓  Status 401
+  ✓  Erro no formato padrão
+  ✓  error = CREDENCIAIS_INVALIDAS
+
+↳ T32 - Cadastro de cliente (sem expor senha)
+  POST http://localhost:8000/api/v1/auth/registro [201 Created, 525B, 322ms]
+  ✓  Status 201
+  ✓  Perfil CLIENTE e sem senha na resposta
+
+↳ T06 - Cadastro com e-mail inválido
+  POST http://localhost:8000/api/v1/auth/registro [422 Unprocessable Content, 608B, 46ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = VALIDACAO
+  ✓  Aponta o campo email
+
+❏ 02 - Cardápio e Estoque
+↳ T09 - Cardápio da unidade (público)
+  GET http://localhost:8000/api/v1/unidades/1/cardapio?page=1&limit=20 [200 OK, 1.83kB, 48ms]
+  ✓  Status 200
+  ✓  Lista paginada com itens
+
+↳ Estoque da matriz (gerente)
+  GET http://localhost:8000/api/v1/estoque?unidadeId=1 [200 OK, 1.8kB, 46ms]
+  ✓  Status 200
+
+↳ Entrada de estoque (gerente)
+  POST http://localhost:8000/api/v1/estoque/movimentos [201 Created, 526B, 52ms]
+  ✓  Status 201
+  ✓  Movimento registrado
+
+↳ T05 - Cozinha tenta movimentar estoque
+  POST http://localhost:8000/api/v1/estoque/movimentos [403 Forbidden, 561B, 47ms]
+  ✓  Status 403
+  ✓  Erro no formato padrão
+  ✓  error = SEM_PERMISSAO
+
+↳ T30 - Gerente de Fortaleza consulta estoque de Recife
+  GET http://localhost:8000/api/v1/estoque?unidadeId=1 [403 Forbidden, 599B, 47ms]
+  ✓  Status 403
+  ✓  Erro no formato padrão
+  ✓  error = SEM_PERMISSAO
+
+❏ 03 - Pedidos
+↳ T03 - Listar pedidos sem token
+  GET http://localhost:8000/api/v1/pedidos [401 Unauthorized, 627B, 44ms]
+  ✓  Status 401
+  ✓  Erro no formato padrão
+  ✓  error = NAO_AUTENTICADO
+
+↳ T10 - Criar pedido válido via TOTEM
+  POST http://localhost:8000/api/v1/pedidos [201 Created, 1.01kB, 55ms]
+  ✓  Status 201
+  ✓  Status inicial e canal registrados
+
+↳ Detalhar pedido criado
+  GET http://localhost:8000/api/v1/pedidos/9 [200 OK, 1.11kB, 50ms]
+  ✓  Status 200
+  ✓  Tem histórico
+
+↳ T07 - Pedido sem canalPedido
+  POST http://localhost:8000/api/v1/pedidos [422 Unprocessable Content, 594B, 48ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = VALIDACAO
+  ✓  Aponta canalPedido
+
+↳ T08 - Pedido com quantidade negativa
+  POST http://localhost:8000/api/v1/pedidos [422 Unprocessable Content, 645B, 48ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = VALIDACAO
+  ✓  Aponta itens[0].quantidade
+
+↳ T11 - Pedido com produto inexistente
+  POST http://localhost:8000/api/v1/pedidos [404 Not Found, 604B, 48ms]
+  ✓  Status 404
+  ✓  Erro no formato padrão
+  ✓  error = PRODUTO_NAO_ENCONTRADO
+
+↳ T12 - Pedido em unidade inexistente
+  POST http://localhost:8000/api/v1/pedidos [404 Not Found, 544B, 49ms]
+  ✓  Status 404
+  ✓  Erro no formato padrão
+  ✓  error = UNIDADE_NAO_ENCONTRADA
+
+↳ T13 - Pedido com estoque insuficiente
+  POST http://localhost:8000/api/v1/pedidos [409 Conflict, 638B, 53ms]
+  ✓  Status 409
+  ✓  Erro no formato padrão
+  ✓  error = ESTOQUE_INSUFICIENTE
+
+↳ T27 - Pedido com promoção expirada
+  POST http://localhost:8000/api/v1/pedidos [422 Unprocessable Content, 630B, 53ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = PROMOCAO_INVALIDA
+
+↳ T25 - Resgate de pontos sem adesão à fidelidade
+  POST http://localhost:8000/api/v1/pedidos [422 Unprocessable Content, 637B, 53ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = FIDELIDADE_SEM_ADESAO
+
+↳ T22 - Atendente registra pedido no BALCAO
+  POST http://localhost:8000/api/v1/pedidos [201 Created, 972B, 57ms]
+  ✓  Status 201
+  ✓  Canal BALCAO
+
+↳ T23 - Filtrar pedidos por canal (TOTEM)
+  GET http://localhost:8000/api/v1/pedidos?canalPedido=TOTEM&page=1&limit=50 [200 OK, 2.29kB, 53ms]
+  ✓  Status 200
+  ✓  Todos os pedidos retornados são do TOTEM
+
+❏ 04 - Pagamento (mock)
+↳ T14 - Pagamento aprovado
+  POST http://localhost:8000/api/v1/pagamentos [201 Created, 878B, 59ms]
+  ✓  Status 201
+  ✓  Pagamento APROVADO e pedido PAGO
+
+↳ T15 - Repetir a mesma Idempotency-Key
+  POST http://localhost:8000/api/v1/pagamentos [200 OK, 897B, 48ms]
+  ✓  Status 200
+  ✓  Mesmo pagamento, sem nova cobrança
+  ✓  Cabeçalho Idempotent-Replay
+
+↳ T31 - Pagar pedido já pago (nova chave)
+  POST http://localhost:8000/api/v1/pagamentos [409 Conflict, 526B, 53ms]
+  ✓  Status 409
+  ✓  Erro no formato padrão
+  ✓  error = PEDIDO_JA_PAGO
+
+↳ [setup] Criar pedido para recusa
+  POST http://localhost:8000/api/v1/pedidos [201 Created, 1.01kB, 56ms]
+  ✓  Status 201
+
+↳ T16 - Pagamento recusado
+  POST http://localhost:8000/api/v1/pagamentos [402 Payment Required, 805B, 54ms]
+  ✓  Status 402
+  ✓  Erro no formato padrão
+  ✓  error = PAGAMENTO_RECUSADO
+  ✓  Pedido continua aguardando pagamento
+
+↳ T17 - Gateway de pagamento indisponível
+  POST http://localhost:8000/api/v1/pagamentos [503 Service Unavailable, 742B, 56ms]
+  ✓  Status 503
+  ✓  Erro no formato padrão
+  ✓  error = GATEWAY_PAGAMENTO_INDISPONIVEL
+
+↳ Nova tentativa aprovada após recusa
+  POST http://localhost:8000/api/v1/pagamentos [201 Created, 883B, 57ms]
+  ✓  Status 201
+
+↳ Pagamento sem Idempotency-Key
+  POST http://localhost:8000/api/v1/pagamentos [422 Unprocessable Content, 657B, 48ms]
+  ✓  Status 422
+  ✓  Erro no formato padrão
+  ✓  error = IDEMPOTENCY_KEY_OBRIGATORIA
+
+❏ 05 - Status do pedido
+↳ T18 - Cozinha inicia preparo (PAGO → EM_PREPARO)
+  PATCH http://localhost:8000/api/v1/pedidos/9/status [200 OK, 956B, 53ms]
+  ✓  Status 200
+  ✓  EM_PREPARO
+
+↳ T19 - Cozinha marca pronto (EM_PREPARO → PRONTO)
+  PATCH http://localhost:8000/api/v1/pedidos/9/status [200 OK, 952B, 65ms]
+  ✓  Status 200
+  ✓  PRONTO
+
+↳ T20 - Atendente entrega (PRONTO → ENTREGUE)
+  PATCH http://localhost:8000/api/v1/pedidos/9/status [200 OK, 954B, 55ms]
+  ✓  Status 200
+  ✓  ENTREGUE
+
+↳ T21 - Transição inválida (ENTREGUE → EM_PREPARO)
+  PATCH http://localhost:8000/api/v1/pedidos/9/status [409 Conflict, 661B, 48ms]
+  ✓  Status 409
+  ✓  Erro no formato padrão
+  ✓  error = TRANSICAO_STATUS_INVALIDA
+
+↳ [setup] Criar pedido para cancelar
+  POST http://localhost:8000/api/v1/pedidos [201 Created, 1.01kB, 53ms]
+  ✓  Status 201
+
+↳ T26 - Cliente cancela pedido não pago
+  POST http://localhost:8000/api/v1/pedidos/12/cancelamento [200 OK, 956B, 58ms]
+  ✓  Status 200
+  ✓  CANCELADO
+
+↳ Histórico de status do pedido
+  GET http://localhost:8000/api/v1/pedidos/9 [200 OK, 1.55kB, 54ms]
+  ✓  Status 200
+  ✓  Histórico completo
+
+❏ 06 - Fidelidade e LGPD
+↳ Saldo de pontos (cliente)
+  GET http://localhost:8000/api/v1/fidelidade/saldo [200 OK, 521B, 50ms]
+  ✓  Status 200
+  ✓  Conta ativa
+
+↳ Extrato de pontos
+  GET http://localhost:8000/api/v1/fidelidade/extrato [200 OK, 1.09kB, 48ms]
+  ✓  Status 200
+
+↳ T28 - Exportar meus dados (LGPD)
+  GET http://localhost:8000/api/v1/lgpd/meus-dados [200 OK, 3.17kB, 55ms]
+  ✓  Status 200
+  ✓  Exporta titular e consentimentos, sem senha
+
+↳ Consentimentos vigentes
+  GET http://localhost:8000/api/v1/lgpd/consentimentos [200 OK, 568B, 46ms]
+  ✓  Status 200
+
+❏ 07 - Gestão e Auditoria
+↳ T04 - Cliente tenta acessar auditoria
+  GET http://localhost:8000/api/v1/auditoria [403 Forbidden, 546B, 46ms]
+  ✓  Status 403
+  ✓  Erro no formato padrão
+  ✓  error = SEM_PERMISSAO
+
+↳ T24 - Auditoria registra criação e mudança de status
+  GET http://localhost:8000/api/v1/auditoria?entidade=Pedido&entidadeId=9 [200 OK, 1.45kB, 48ms]
+  ✓  Status 200
+  ✓  Há PEDIDO_CRIADO e PEDIDO_STATUS_ALTERADO
+
+↳ T29 - Relatório de pedidos por canal
+  GET http://localhost:8000/api/v1/relatorios/pedidos-por-canal [200 OK, 664B, 47ms]
+  ✓  Status 200
+  ✓  Consolida por canal
+
+↳ Health check
+  GET http://localhost:8000/api/v1/health [200 OK, 379B, 45ms]
+  ✓  Status 200
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 50 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 50 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  6 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                116 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 5.7s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 29.29kB (approx)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 99ms [min: 44ms, max: 350ms, s.d.: 104ms] │
+└──────────────────────────────────────────────────────────────────┘
