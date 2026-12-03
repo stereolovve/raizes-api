@@ -28,8 +28,6 @@ if not SECRET_KEY:
         raise RuntimeError("Defina SECRET_KEY no .env (veja .env.example).")
 
 ALLOWED_HOSTS = [h.strip() for h in env("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
-if env("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if "." in h and not h[0].isdigit()]
 
 INSTALLED_APPS = [

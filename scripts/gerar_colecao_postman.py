@@ -278,7 +278,5 @@ RAIZ.mkdir(exist_ok=True)
 (RAIZ / "raizes-api.postman_collection.json").write_text(json.dumps(colecao, indent=2, ensure_ascii=False), "utf-8")
 (RAIZ / "local.postman_environment.json").write_text(
     json.dumps(ambiente("Local", "http://localhost:8000/api/v1"), indent=2), "utf-8")
-(RAIZ / "render.postman_environment.json").write_text(
-    json.dumps(ambiente("Render (deploy)", "https://SEU-SERVICO.onrender.com/api/v1"), indent=2), "utf-8")
 total = sum(len(i) for _, i in pastas)
 print(f"Coleção gerada: {total} requisições em {len(pastas)} pastas")

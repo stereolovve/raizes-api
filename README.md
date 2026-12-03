@@ -8,9 +8,8 @@ Projeto Multidisciplinar, Trilha Back-End.
 |---|---|
 | Repositório | <https://github.com/stereolovve/raizes-api> |
 | Swagger local | <http://localhost:8000/api/docs> (o schema OpenAPI fica em `/api/schema`) |
-| Swagger publicado (opcional) | `https://SEU-SERVICO.onrender.com/api/docs` |
 | Coleção Postman | [`postman/raizes-api.postman_collection.json`](postman/raizes-api.postman_collection.json) |
-| Ambientes Postman | [`postman/local.postman_environment.json`](postman/local.postman_environment.json), [`postman/render.postman_environment.json`](postman/render.postman_environment.json) |
+| Ambientes Postman | [`postman/local.postman_environment.json`](postman/local.postman_environment.json) |
 | DER e diagramas | [`docs/diagramas/`](docs/diagramas/) (PNG e fonte PlantUML) |
 | Evidência de execução | [`docs/evidencias/newman-execucao.txt`](docs/evidencias/newman-execucao.txt) |
 
@@ -162,7 +161,3 @@ Toda falha usa o mesmo formato de erro:
  "details": [{"field": "itens[0].quantidade", "issue": "Combo Sertanejo: disponível 2"}],
  "timestamp": "2026-11-26T19:16:51Z", "path": "/api/v1/pedidos", "requestId": "bf028288-..."}
 ```
-
-## 7. Deploy (opcional)
-
-O arquivo `render.yaml` é um Blueprint do Render (plano free). No Render, use *New → Blueprint* e aponte para este repositório. A `SECRET_KEY` é gerada automaticamente. No plano free o SQLite é efêmero: a cada reinício as migrations e o seed rodam de novo.
